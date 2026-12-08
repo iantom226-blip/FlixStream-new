@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">FlixStream</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_my_list">My List</string>
+    <string name="auth_headline">Unlimited Movies &amp; Series</string>
+    <string name="auth_subheadline">Stream trending hits, explore live TMDB catalogs, and sync your watchlist across devices.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="action_play">Play</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_details">Details</string>
+    <string name="action_my_list">My List</string>
+    <string name="action_in_my_list">In My List</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_reload">Reload</string>
+    <string name="action_captions">Captions</string>
+    <string name="action_next_episode">Next Ep</string>
+    <string name="action_episodes">Episodes</string>
+    <string name="action_fullscreen">Rotate</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="section_continue_watching">Continue Watching</string>
+    <string name="section_top_10">Top 10 Trending</string>
+    <string name="section_trending">Trending Now</string>
+    <string name="section_new_releases">New Releases</string>
+    <string name="section_popular_movies">Popular Movies</string>
+    <string name="section_popular_tv">Popular TV Series</string>
+    <string name="section_cast">Top Cast</string>
+    <string name="section_episodes">Episodes</string>
+    <string name="section_recommendations">More Like This</string>
+    <string name="search_placeholder">Search movies, series, actors…</string>
+    <string name="empty_my_list_title">Your list is empty</string>
+    <string name="empty_my_list_subtitle">Save movies and series from any title page to watch later.</string>
+    <string name="empty_search_title">No matches found</string>
+    <string name="empty_search_subtitle">Try another title or browse a genre below.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "FlixStream",
+  "description": "Movie and TV streaming app powered by TMDB catalog data and full-screen CineSrc playback with always-on pop-up and redirect protection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

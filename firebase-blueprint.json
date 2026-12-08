@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "A movie or TV series saved to a user's My List.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "tmdbId": { "type": "integer", "description": "TMDB media ID." },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"], "description": "Media type: movie or tv." },
+        "title": { "type": "string", "description": "Title of the movie or series." },
+        "posterPath": { "type": "string", "description": "Optional TMDB poster path or URL." },
+        "backdropPath": { "type": "string", "description": "Optional TMDB backdrop path or URL." },
+        "voteAverage": { "type": "number", "description": "TMDB rating 0.0 to 10.0." },
+        "releaseYear": { "type": "string", "description": "Four-digit release year." },
+        "overview": { "type": "string", "description": "Synopsis text." },
+        "genreLabel": { "type": "string", "description": "Primary genre display label." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when added (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "tmdbId", "mediaType", "title", "voteAverage", "releaseYear", "overview", "genreLabel", "createdAt", "updatedAt"]
+    },
+    "WatchHistoryItem": {
+      "title": "WatchHistoryItem",
+      "description": "A movie or TV episode playback progress entry for Continue Watching.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "tmdbId": { "type": "integer", "description": "TMDB media ID." },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"], "description": "Media type: movie or tv." },
+        "title": { "type": "string", "description": "Title of the movie or series." },
+        "posterPath": { "type": "string", "description": "Optional TMDB poster path or URL." },
+        "backdropPath": { "type": "string", "description": "Optional TMDB backdrop path or URL." },
+        "voteAverage": { "type": "number", "description": "TMDB rating 0.0 to 10.0." },
+        "releaseYear": { "type": "string", "description": "Four-digit release year." },
+        "seasonNumber": { "type": "integer", "description": "Current season number (0 for movies, >=1 for TV)." },
+        "episodeNumber": { "type": "integer", "description": "Current episode number (0 for movies, >=1 for TV)." },
+        "episodeTitle": { "type": "string", "description": "Optional current episode title." },
+        "progressPercent": { "type": "integer", "description": "Watch progress percentage from 0 to 100." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when first watched (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last watched (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "tmdbId", "mediaType", "title", "voteAverage", "releaseYear", "seasonNumber", "episodeNumber", "progressPercent", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/watchlist/{mediaKey}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "Per-user My List saved movies and TV shows."
+    },
+    "/users/{userId}/watchHistory/{mediaKey}": {
+      "schema": { "$ref": "#/entities/WatchHistoryItem" },
+      "description": "Per-user Continue Watching history and TV episode resume state."
+    }
+  }
+}

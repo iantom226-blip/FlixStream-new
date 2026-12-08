@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWatchlistItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.tmdbId is int && data.tmdbId > 0 &&
+             data.mediaType in ['movie', 'tv'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             (!('posterPath' in data) || (data.posterPath is string && data.posterPath.size() <= 300)) &&
+             (!('backdropPath' in data) || (data.backdropPath is string && data.backdropPath.size() <= 300)) &&
+             data.voteAverage is number && data.voteAverage >= 0 && data.voteAverage <= 10 &&
+             data.releaseYear is string && data.releaseYear.size() <= 16 &&
+             data.overview is string && data.overview.size() <= 2000 &&
+             data.genreLabel is string && data.genreLabel.size() <= 100;
+    }
+
+    function isValidWatchHistoryItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.tmdbId is int && data.tmdbId > 0 &&
+             data.mediaType in ['movie', 'tv'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             (!('posterPath' in data) || (data.posterPath is string && data.posterPath.size() <= 300)) &&
+             (!('backdropPath' in data) || (data.backdropPath is string && data.backdropPath.size() <= 300)) &&
+             data.voteAverage is number && data.voteAverage >= 0 && data.voteAverage <= 10 &&
+             data.releaseYear is string && data.releaseYear.size() <= 16 &&
+             data.seasonNumber is int && data.seasonNumber >= 0 && data.seasonNumber <= 200 &&
+             data.episodeNumber is int && data.episodeNumber >= 0 && data.episodeNumber <= 2000 &&
+             (!('episodeTitle' in data) || (data.episodeTitle is string && data.episodeTitle.size() <= 200)) &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100;
+    }
+
+    match /users/{userId}/watchlist/{mediaKey} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(mediaKey);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(mediaKey) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'tmdbId', 'mediaType', 'title', 'voteAverage', 'releaseYear', 'overview', 'genreLabel', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'tmdbId', 'mediaType', 'title', 'posterPath', 'backdropPath', 'voteAverage', 'releaseYear', 'overview', 'genreLabel', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidWatchlistItem(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(mediaKey) &&
+                       isValidWatchlistItem(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().tmdbId == existing().tmdbId &&
+                       incoming().mediaType == existing().mediaType &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'posterPath', 'backdropPath', 'voteAverage', 'releaseYear', 'overview', 'genreLabel', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(mediaKey);
+    }
+
+    match /users/{userId}/watchHistory/{mediaKey} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(mediaKey);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(mediaKey) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'tmdbId', 'mediaType', 'title', 'voteAverage', 'releaseYear', 'seasonNumber', 'episodeNumber', 'progressPercent', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'tmdbId', 'mediaType', 'title', 'posterPath', 'backdropPath', 'voteAverage', 'releaseYear', 'seasonNumber', 'episodeNumber', 'episodeTitle', 'progressPercent', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidWatchHistoryItem(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(mediaKey) &&
+                       isValidWatchHistoryItem(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().tmdbId == existing().tmdbId &&
+                       incoming().mediaType == existing().mediaType &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'posterPath', 'backdropPath', 'voteAverage', 'releaseYear', 'seasonNumber', 'episodeNumber', 'episodeTitle', 'progressPercent', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(mediaKey);
+    }
+  }
+}
